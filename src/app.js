@@ -9,6 +9,9 @@ const errorHandler = require('./middleware/errorHandler');
 
 // Import routes
 const authRoutes = require('./routes/auth');
+const chatRoutes = require('./routes/chatRoutes');
+const userHealth = require("./routes/health");
+
 const userRoutes = require('./routes/users');
 const predictionRoutes = require('./routes/predictions');
 
@@ -56,8 +59,12 @@ app.get('/health', (req, res) => {
 
 // API routes
 app.use('/api/auth', authRoutes);
+app.use('/api/chat', chatRoutes);
+
 app.use('/api/users', userRoutes);
 app.use('/api/predictions', predictionRoutes);
+app.use('/api/health', userHealth);
+
 
 // 404 handler
 app.use('*', (req, res) => {
