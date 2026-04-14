@@ -69,6 +69,17 @@ const userSchema = new mongoose.Schema({
   predictionCount: {
     type: Number,
     default: 0
+  },
+
+  role: {
+    type: String,
+    enum: ['doctor', 'patient'],
+    default: 'patient'
+  },
+
+  consultationFee: {
+    type: Number,
+    default: 0
   }
 
 }, { timestamps: true });
