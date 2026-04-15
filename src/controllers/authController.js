@@ -3,12 +3,13 @@ const User = require('../models/User');
 const { signToken, signRefreshToken } = require('../middleware/auth');
 const otpService = require('../services/otpService');
 const authService = require('../services/authService');
+const Doctor = require('../models/Doctor');
 
 // Register new user
 exports.register = async (req, res) => {
   try {
-    const { name, email, password } = req.body;
-    console.log("hi",req.body);
+    const { name, email, password, role } = req.body;
+    console.log("hi", req.body);
 
     // Check if user already exists
     const existingUser = await User.findOne({ email });
@@ -23,8 +24,15 @@ exports.register = async (req, res) => {
     const user = await User.create({
       name,
       email,
-      password
+      password,
+      role: role || 'patient'
     });
+    // AFTER user create
+    if (user.role === 'doctor') {
+      await Doctor.create({
+        userId: user._id
+      });
+    }
 
     // Send verification OTP
     await otpService.createAndSendOTP(email, 'email_verification');
@@ -45,6 +53,7 @@ exports.register = async (req, res) => {
           id: user._id,
           name: user.name,
           email: user.email,
+          role: user.role, // ✅ ADD THIS
           isEmailVerified: user.isEmailVerified
         },
         token,
@@ -69,7 +78,7 @@ exports.login = async (req, res) => {
     // Find user with password
     console.log("", email, password);
     const user = await User.findOne({ email }).select('+password');
-    console.log("pas",user)
+    console.log("pas", user)
 
     if (!user) {
       return res.status(401).json({
@@ -92,7 +101,7 @@ exports.login = async (req, res) => {
     if (!isPasswordValid) {
       // Increment login attempts
       await user.incLoginAttempts();
-      
+
       return res.status(401).json({
         success: false,
         message: 'Invalid email or password'
@@ -118,6 +127,7 @@ exports.login = async (req, res) => {
           id: user._id,
           name: user.name,
           email: user.email,
+          role: user.role, // ✅ ADD THIS
           isEmailVerified: user.isEmailVerified,
           lastLogin: user.lastLogin
         },

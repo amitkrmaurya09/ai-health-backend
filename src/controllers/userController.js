@@ -15,6 +15,7 @@ exports.getProfile = async (req, res) => {
           name: user.name,
           email: user.email,
           avatar: user.avatar,
+          role: user.role,
           isEmailVerified: user.isEmailVerified,
           lastLogin: user.lastLogin,
           predictionCount: user.predictionCount,

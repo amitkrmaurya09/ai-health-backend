@@ -14,6 +14,8 @@ const userHealth = require("./routes/health");
 
 const userRoutes = require('./routes/users');
 const predictionRoutes = require('./routes/predictions');
+const doctorRoutes = require('./routes/doctorRoutes');
+
 
 const app = express();
 
@@ -64,7 +66,9 @@ app.use('/api/chat', chatRoutes);
 app.use('/api/users', userRoutes);
 app.use('/api/predictions', predictionRoutes);
 app.use('/api/health', userHealth);
-
+app.use('/api/consultation', require('./routes/consultationRoutes'));
+app.use('/api/doctor', doctorRoutes);
+app.use('/api/payment', require('./routes/paymentRoutes'));
 
 // 404 handler
 app.use('*', (req, res) => {
